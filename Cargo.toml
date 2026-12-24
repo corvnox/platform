@@ -15,3 +15,7 @@ corvnox-types = { path = "../libs/types" }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
+
+[[bench]]
+name = "pty_roundtrip"
+harness = false

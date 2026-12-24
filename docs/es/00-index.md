@@ -28,6 +28,11 @@ Primer corte vertical, no la estructura objetivo completa.
 - Repo de un solo crate: `Cargo.toml`, `src/` y `tests/` en la raíz; paquete
   `corvnox-platform`. 14 pruebas de integración.
 
+## Benchmarks
+
+Base de `cargo bench` para `benches/pty_roundtrip.rs` (ReplayBackend, corrida
+local): 18,5M ops/s. Las pruebas PTY reales quedan separadas del bench.
+
 ## Contratos y límites
 
 - Toda propiedad de archivos, descriptores y procesos es RAII (`OwnedFd`,

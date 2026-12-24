@@ -13,10 +13,10 @@ plataforma viven en crates de backend aislados para que las capas superiores
 
 Primer corte vertical, no la estructura objetivo completa.
 
-- `crates/pty` (`corvnox-pty`): `PtyBackend`, `PtyHandle: Send`, `SpawnSpec`,
-  `PtySize`, `PtyError`, `ReadOutcome`, `WriteOutcome`, `ExitInfo`,
-  `ReplayBackend`, `NullBackend`. Sin llamadas al SO y sin `unsafe`.
-- `crates/platform-unix` (`corvnox-platform-unix`): `UnixBackend` mediante
+- `src/pty/` (`corvnox_platform::pty`): `PtyBackend`, `PtyHandle: Send`,
+  `SpawnSpec`, `PtySize`, `PtyError`, `ReadOutcome`, `WriteOutcome`,
+  `ExitInfo`, `ReplayBackend`, `NullBackend`. Sin llamadas al SO y sin `unsafe`.
+- `src/unix/` (`corvnox_platform::unix`): `UnixBackend` mediante
   `posix_openpt`/`grantpt`/`unlockpt`/`ptsname_r`, `TIOCSWINSZ`, `setsid`,
   `TIOCSCTTY`, `dup2`, E/S no bloqueante del maestro y `SIGKILL` al grupo de
   procesos.
@@ -25,6 +25,8 @@ Primer corte vertical, no la estructura objetivo completa.
 - Pendiente: política de shell de login/integración, argv/entorno no UTF-8,
   API de señales/control de trabajos, backends macOS/Windows y matriz automática
   de aplicaciones PTY.
+- Repo de un solo crate: `Cargo.toml`, `src/` y `tests/` en la raíz; paquete
+  `corvnox-platform`. 14 pruebas de integración.
 
 ## Contratos y límites
 
@@ -33,8 +35,8 @@ Primer corte vertical, no la estructura objetivo completa.
 - El descriptor maestro es no bloqueante; `WouldBlock` es un resultado normal.
 - El `EIO` de EOF/slave cerrado en Linux se mapea a `ReadOutcome::Eof` o
   `PtyError::Closed`.
-- `unsafe` queda confinado en `platform-unix`; cada bloque declara su invariante
-  `SAFETY`. Los crates portables prohíben `unsafe`.
+- `unsafe` queda confinado en `src/unix/`; cada bloque declara su invariante
+  `SAFETY`. El módulo portable `src/pty/` no lo usa.
 - Replay captura escrituras/redimensionados y programa salida/exit; Null es
   inerte.
 
@@ -47,7 +49,7 @@ cargo test --workspace
 ```
 
 Dependencias: `corvnox-types` por ruta local `../libs/types`; `libc` solo en
-`platform-unix`. Las pruebas PTY reales requieren `/bin/sh`, comandos sin
+Unix (`src/unix/`). Las pruebas PTY reales requieren `/bin/sh`, comandos sin
 depender de `/bin/true`, `stty` y `/dev/ptmx` + `/dev/pts` con escritura.
 
 ## Licencia

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use corvnox_pty::{
+use corvnox_platform::{
     ExitInfo, NullBackend, PtyBackend, PtySize, ReadOutcome, ReplayBackend, SpawnSpec, WriteOutcome,
 };
 use corvnox_types::CellSize;

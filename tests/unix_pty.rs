@@ -5,8 +5,8 @@ mod support;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use corvnox_platform_unix::UnixBackend;
-use corvnox_pty::{PtyBackend, PtySize, ReadOutcome, SpawnSpec, WriteOutcome};
+use corvnox_platform::UnixBackend;
+use corvnox_platform::{PtyBackend, PtySize, ReadOutcome, SpawnSpec, WriteOutcome};
 use support::{drain, read_until, write_all};
 
 #[test]
@@ -124,7 +124,7 @@ fn missing_program_returns_typed_io_error() {
     };
     assert!(matches!(
         error,
-        corvnox_pty::PtyError::Io {
+        corvnox_platform::PtyError::Io {
             operation: "spawn process",
             ..
         }

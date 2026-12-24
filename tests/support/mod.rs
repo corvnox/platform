@@ -3,7 +3,7 @@
 use std::thread;
 use std::time::{Duration, Instant};
 
-use corvnox_pty::{PtyHandle, ReadOutcome, WriteOutcome};
+use corvnox_platform::{PtyHandle, ReadOutcome, WriteOutcome};
 
 pub fn drain(handle: &mut dyn PtyHandle) -> Vec<u8> {
     let mut output = Vec::new();

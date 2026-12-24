@@ -8,12 +8,12 @@ use std::os::fd::AsRawFd;
 use std::os::unix::process::ExitStatusExt;
 use std::process::{Child, ExitStatus};
 
-use corvnox_pty::{
+use crate::pty::{
     ExitInfo, PtyBackend, PtyError, PtyHandle, PtySize, ReadOutcome, SpawnSpec, WriteOutcome,
 };
 
-use crate::ioctl;
-use crate::spawn::{PtyPair, open_pty, spawn_child};
+use super::ioctl;
+use super::spawn::{PtyPair, open_pty, spawn_child};
 
 /// Unix PTY backend: Linux/BSD PTY allocation with std process spawning.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]

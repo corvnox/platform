@@ -2,7 +2,7 @@
 
 //! Portable backend and handle contracts.
 
-use crate::{PtyError, PtySize, SpawnSpec};
+use super::{PtyError, PtySize, SpawnSpec};
 
 /// Result of a non-blocking PTY read attempt.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

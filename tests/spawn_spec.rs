@@ -3,8 +3,8 @@
 use std::thread;
 use std::time::{Duration, Instant};
 
-use corvnox_platform_unix::UnixBackend;
-use corvnox_pty::{PtyBackend, PtyHandle, ReadOutcome, SpawnSpec};
+use corvnox_platform::UnixBackend;
+use corvnox_platform::{PtyBackend, PtyHandle, ReadOutcome, SpawnSpec};
 
 fn collect_until_eof(handle: &mut dyn PtyHandle) -> String {
     let deadline = Instant::now() + Duration::from_secs(3);

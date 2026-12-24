@@ -2,12 +2,9 @@
 
 //! OS-neutral PTY contracts, spawn configuration and test backends.
 //!
-//! This crate contains no OS calls and forbids `unsafe`. Platform crates such
-//! as `corvnox-platform-unix` implement the traits; session and tests depend
-//! only on this portable surface.
-
-#![forbid(unsafe_code)]
-#![warn(missing_docs)]
+//! This module contains no OS calls and contains no `unsafe`. Backends such as
+//! `crate::unix` implement these traits; session and tests depend on this
+//! portable surface.
 
 mod error;
 mod null;

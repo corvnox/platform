@@ -1,17 +1,17 @@
 # corvnox-platform
 
-OS-neutral PTY contracts plus platform backends for Corvnox Terminal. The first
-slice ships `corvnox-pty` (traits, spawn spec, replay/null backends) and
-`corvnox-platform-unix` (real Unix PTY via `libc`).
+OS-neutral PTY contracts plus platform backends for Corvnox Terminal. This
+single crate (`corvnox-platform`) ships portable PTY contracts in `src/pty/` and
+the real Unix backend in `src/unix/` via `libc`.
 
 ## Layout (RFMT)
 
-- `crates/pty/src/{lib,traits,spawn,size,error,replay,null}.rs` — portable
-  contracts and deterministic test backends; `#![forbid(unsafe_code)]`.
-- `crates/platform-unix/src/{lib,pty,spawn,ioctl}.rs` — Unix backend owning all
-  `unsafe` (each block carries a `// SAFETY:` invariant).
-- `crates/pty/tests/` and `crates/platform-unix/tests/` — replay/null contracts
-  and real PTY integration tests.
+- `src/pty/{mod,traits,spawn,size,error,replay,null}.rs` — portable contracts
+  and deterministic test backends; no OS calls and no `unsafe`.
+- `src/unix/{mod,pty,spawn,ioctl}.rs` — Unix backend owning all `unsafe` (each
+  block carries a `// SAFETY:` invariant).
+- `tests/{backend,spawn_spec,unix_pty}.rs` + `tests/support/` — replay/null
+  contracts and real PTY integration tests.
 
 ## Build and test
 
@@ -21,8 +21,9 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
 
-Dependencies: `corvnox-types` (`../libs/types`) and `libc = 0.2`; no async
-runtime, no OS abstraction beyond the Unix backend.
+Dependencies: `corvnox-types` (`../libs/types` in local staging) and `libc = 0.2`
+only on Unix; no async runtime. Public re-exports keep `corvnox_platform::*`
+short and expose `corvnox_platform::pty` / `corvnox_platform::unix` modules.
 
 ## Documentation
 

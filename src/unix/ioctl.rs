@@ -5,7 +5,7 @@
 use std::io;
 use std::os::fd::RawFd;
 
-use corvnox_pty::{PtyError, PtySize};
+use crate::pty::{PtyError, PtySize};
 
 pub(crate) fn set_winsize(fd: RawFd, size: PtySize) -> Result<(), PtyError> {
     let winsize = libc::winsize {

@@ -2,7 +2,7 @@
 
 //! Null PTY backend for tests that only need an inert handle.
 
-use crate::{
+use super::{
     ExitInfo, PtyBackend, PtyError, PtyHandle, PtySize, ReadOutcome, SpawnSpec, WriteOutcome,
 };
 

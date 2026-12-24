@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use crate::PtySize;
+use super::PtySize;
 
 /// Portable request to spawn a process attached to a new PTY.
 #[derive(Clone, Debug, PartialEq, Eq)]

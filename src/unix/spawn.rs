@@ -7,9 +7,9 @@ use std::os::fd::{AsRawFd, FromRawFd, OwnedFd, RawFd};
 use std::os::unix::process::CommandExt;
 use std::process::{Child, Command};
 
-use corvnox_pty::{PtyError, PtySize, SpawnSpec};
+use crate::pty::{PtyError, PtySize, SpawnSpec};
 
-use crate::ioctl;
+use super::ioctl;
 
 pub(crate) struct PtyPair {
     pub(crate) master: OwnedFd,

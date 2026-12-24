@@ -1,18 +1,17 @@
-[workspace]
-resolver = "3"
-members = ["crates/pty", "crates/platform-unix"]
-
-[workspace.package]
+[package]
+name = "corvnox-platform"
+description = "OS and PTY adapter layer for Corvnox Terminal: portable PTY contracts and Unix backend"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.100"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/corvnox/platform"
 
-[workspace.dependencies]
-corvnox-types = { path = "../libs/types" }
-corvnox-pty = { path = "crates/pty" }
-libc = "0.2"
-
-[workspace.lints.clippy]
+[lints.clippy]
 all = { level = "warn", priority = -1 }
+
+[dependencies]
+corvnox-types = { path = "../libs/types" }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

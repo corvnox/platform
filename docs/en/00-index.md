@@ -25,6 +25,11 @@ First vertical slice, not the full target layout.
 - Single-crate repo: `Cargo.toml`, `src/` and `tests/` at the repository root;
   package name `corvnox-platform`. 14 integration tests.
 
+## Benchmarks
+
+`cargo bench` baseline for `benches/pty_roundtrip.rs` (ReplayBackend, local
+run): 18.5M ops/s. Real PTY tests remain separate from the bench.
+
 ## Contracts and boundaries
 
 - All filesystem, descriptor and process ownership is RAII (`OwnedFd`,

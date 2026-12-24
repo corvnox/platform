@@ -1,0 +1,15 @@
+[package]
+name = "corvnox-platform-unix"
+description = "Unix PTY backend for Corvnox Terminal (Linux/BSD first)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+corvnox-pty.workspace = true
+libc.workspace = true

@@ -1,0 +1,18 @@
+[workspace]
+resolver = "3"
+members = ["crates/pty", "crates/platform-unix"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/corvnox/platform"
+
+[workspace.dependencies]
+corvnox-types = { path = "../libs/types" }
+corvnox-pty = { path = "crates/pty" }
+libc = "0.2"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }

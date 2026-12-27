@@ -1,63 +1,57 @@
-# corvnox-platform — resumen
+# corvnox-platform — índice
 
-[English](../en/00-index.md) | Español · [Docs root](../README.md)
+[English](../en/00-index.md) | Español · [Raíz de docs](../README.md)
 
 ## Propósito
 
-Abstracción de plataforma para las PTY de Corvnox Terminal. El código portable
-depende solo de contratos neutrales respecto al SO; las llamadas específicas de
-plataforma viven en crates de backend aislados para que las capas superiores
-(`session`, herramientas y pruebas) sigan siendo portables.
+Abstracción de plataforma y capa adaptadora de PTY para Corvnox Terminal. El
+código portable depende solo de contratos neutrales en `corvnox_platform::pty`;
+las llamadas específicas de SO viven en módulos de backend aislados para que las
+capas superiores (`session`, herramientas, pruebas) sigan siendo portables.
 
 ## Hito actual
 
-Primer corte vertical, no la estructura objetivo completa.
+Crate único v0.1.0 (edición 2024, MSRV 1.100, paquete `corvnox-platform`):
 
-- `src/pty/` (`corvnox_platform::pty`): `PtyBackend`, `PtyHandle: Send`,
-  `SpawnSpec`, `PtySize`, `PtyError`, `ReadOutcome`, `WriteOutcome`,
-  `ExitInfo`, `ReplayBackend`, `NullBackend`. Sin llamadas al SO y sin `unsafe`.
-- `src/unix/` (`corvnox_platform::unix`): `UnixBackend` mediante
-  `posix_openpt`/`grantpt`/`unlockpt`/`ptsname_r`, `TIOCSWINSZ`, `setsid`,
-  `TIOCSCTTY`, `dup2`, E/S no bloqueante del maestro y `SIGKILL` al grupo de
-  procesos.
-- `SpawnSpec` admite programa, argumentos, directorio de trabajo, variables de
-  entorno, limpieza del entorno y tamaño inicial.
-- Pendiente: política de shell de login/integración, argv/entorno no UTF-8,
-  API de señales/control de trabajos, backends macOS/Windows y matriz automática
-  de aplicaciones PTY.
-- Repo de un solo crate: `Cargo.toml`, `src/` y `tests/` en la raíz; paquete
-  `corvnox-platform`. 14 pruebas de integración.
+- `src/pty/`: `PtyBackend`, `PtyHandle: Send`, `SpawnSpec`, `PtySize`,
+  `PtyError`, `ReadOutcome`, `WriteOutcome`, `ExitInfo`, `ReplayBackend`,
+  `NullBackend`; sin llamadas al SO y sin `unsafe`.
+- `src/unix/`: `UnixBackend` mediante `posix_openpt`/`grantpt`/`unlockpt`/
+  `ptsname_r`, `TIOCSWINSZ`, `setsid`, `TIOCSCTTY`, `dup2`, E/S no bloqueante del
+  maestro y `SIGKILL` al grupo de procesos; concentra todo el `unsafe` actual.
+- `SpawnSpec` admite programa, argumentos, directorio de trabajo, sobrescrituras
+  de entorno, limpieza de entorno y tamaño inicial.
+- `src/windows/` y `src/macos/` son esqueletos solo de documentación, compilados
+  solo en sus objetivos; no hacen llamadas al SO ni implementan nada todavía.
+- 14 pruebas de integración en tres archivos más `tests/support/`; un bench de
+  replay.
+- Pendiente: política de shell de login/integración, argv/entorno no UTF-8, API
+  de señales/control de trabajos, backends nativos reales Windows ConPTY o macOS
+  y workflow de CI.
 
-## Benchmarks
+## Mapa de documentación
 
-Base de `cargo bench` para `benches/pty_roundtrip.rs` (ReplayBackend, corrida
-local): 18,5M ops/s. Las pruebas PTY reales quedan separadas del bench.
+| # | English | Español |
+|---|---|---|
+| 00 | [Index](../en/00-index.md) | [Índice](00-index.md) |
+| 01 | [Specification](../en/01-specification.md) | [Especificación](01-specification.md) |
+| 02 | [Build](../en/02-build.md) | [Compilación](02-build.md) |
+| 03 | [Usage](../en/03-usage.md) | [Uso](03-usage.md) |
+| 04 | [Requirements](../en/04-requirements.md) | [Requisitos](04-requirements.md) |
 
-## Contratos y límites
+## Dependencias y dirección
 
-- Toda propiedad de archivos, descriptores y procesos es RAII (`OwnedFd`,
-  `Child`); al soltar el handle se mata y cosecha el grupo de procesos hijo.
-- El descriptor maestro es no bloqueante; `WouldBlock` es un resultado normal.
-- El `EIO` de EOF/slave cerrado en Linux se mapea a `ReadOutcome::Eof` o
-  `PtyError::Closed`.
-- `unsafe` queda confinado en `src/unix/`; cada bloque declara su invariante
-  `SAFETY`. El módulo portable `src/pty/` no lo usa.
-- Replay captura escrituras/redimensionados y programa salida/exit; Null es
-  inerte.
+| Crate | Fuente | Se usa para |
+|---|---|---|
+| `corvnox-types` | ruta `../libs/types` | `CellSize` para `PtySize::from_cells` |
+| `libc` 0.2 | crates.io, solo `cfg(unix)` | llamadas PTY Unix y `ioctl`/`fcntl` |
 
-## Compilación y pruebas
-
-```sh
-cargo fmt --all -- --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
-```
-
-Dependencias: `corvnox-types` por ruta local `../libs/types`; `libc` solo en
-Unix (`src/unix/`). Las pruebas PTY reales requieren `/bin/sh`, comandos sin
-depender de `/bin/true`, `stty` y `/dev/ptmx` + `/dev/pts` con escritura.
+Dirección: `session`/hosts -> `corvnox-platform` -> `corvnox-types`; sin runtime
+asíncrono; ninguna capa inferior depende de este crate. `unsafe` está confinado
+en `src/unix/`; el módulo portable `pty` no tiene ninguno.
 
 ## Licencia
 
-- Código: `GPL-3.0-or-later` (`../LICENSE`, `../NOTICE`).
-- Documentación: `CC-BY-SA-4.0`; los fragmentos heredan `GPL-3.0-or-later`.
+- Código: `GPL-3.0-or-later` (`../../LICENSE`, `../../NOTICE`).
+- Documentación: `CC-BY-SA-4.0` salvo que se indique otra cosa; los fragmentos
+  de código heredan `GPL-3.0-or-later`.

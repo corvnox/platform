@@ -17,6 +17,12 @@ pub mod pty;
 #[allow(unsafe_code)]
 pub mod unix;
 
+#[cfg(windows)]
+pub mod windows;
+
+#[cfg(target_os = "macos")]
+pub mod macos;
+
 pub use pty::{
     ExitInfo, NullBackend, PtyBackend, PtyError, PtyHandle, PtySize, ReadOutcome, ReplayBackend,
     SpawnSpec, WriteOutcome,

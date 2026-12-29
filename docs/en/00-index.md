@@ -1,58 +1,55 @@
-# corvnox-platform — overview
+# corvnox-platform — index
 
 English | [Español](../es/00-index.md) · [Docs root](../README.md)
 
 ## Purpose
 
-Platform abstraction for Corvnox Terminal PTYs. Portable code depends only on
-OS-neutral contracts; platform-specific syscalls live in isolated backend
-crates so higher layers (`session`, tools, tests) stay portable.
+Platform abstraction and PTY adapter layer for Corvnox Terminal. Portable code
+depends only on OS-neutral contracts in `corvnox_platform::pty`; OS-specific
+syscalls live in isolated backend modules so higher layers (`session`, tools,
+tests) stay portable.
 
 ## Current milestone
 
-First vertical slice, not the full target layout.
+Single crate v0.1.0 (edition 2024, MSRV 1.100, package `corvnox-platform`):
 
-- `src/pty/` (`corvnox_platform::pty`): `PtyBackend`, `PtyHandle: Send`,
-  `SpawnSpec`, `PtySize`, `PtyError`, `ReadOutcome`, `WriteOutcome`,
-  `ExitInfo`, `ReplayBackend`, `NullBackend`. No OS calls, no `unsafe`.
-- `src/unix/` (`corvnox_platform::unix`): `UnixBackend` using
-  `posix_openpt`/`grantpt`/`unlockpt`/`ptsname_r`, `TIOCSWINSZ`, `setsid`,
-  `TIOCSCTTY`, `dup2`, non-blocking master I/O and process-group `SIGKILL`.
+- `src/pty/`: `PtyBackend`, `PtyHandle: Send`, `SpawnSpec`, `PtySize`,
+  `PtyError`, `ReadOutcome`, `WriteOutcome`, `ExitInfo`, `ReplayBackend`,
+  `NullBackend`; no OS calls and no `unsafe`.
+- `src/unix/`: `UnixBackend` using `posix_openpt`/`grantpt`/`unlockpt`/
+  `ptsname_r`, `TIOCSWINSZ`, `setsid`, `TIOCSCTTY`, `dup2`, non-blocking master
+  I/O and process-group `SIGKILL`; owns all current `unsafe`.
 - `SpawnSpec` supports program, arguments, working directory, environment
   overrides, environment clearing and initial size.
-- Not yet: login-shell/integration policy, non-UTF-8 argv/env, signal/job
-  control API, macOS/Windows backends, PTY app matrix automation.
-- Single-crate repo: `Cargo.toml`, `src/` and `tests/` at the repository root;
-  package name `corvnox-platform`. 14 integration tests.
+- `src/windows/` and `src/macos/` are documentation-only skeletons compiled only
+  on their targets; they make no OS calls and implement nothing yet.
+- 14 integration tests in three files plus `tests/support/`; one replay bench.
+- Not yet: login-shell/integration policy, non-UTF-8 argv/env, signal/job control
+  API, real Windows ConPTY or macOS native adapters, CI workflow.
 
-## Benchmarks
+## Documentation map
 
-`cargo bench` baseline for `benches/pty_roundtrip.rs` (ReplayBackend, local
-run): 18.5M ops/s. Real PTY tests remain separate from the bench.
+| # | English | Español |
+|---|---|---|
+| 00 | [Index](00-index.md) | [Índice](../es/00-index.md) |
+| 01 | [Specification](01-specification.md) | [Especificación](../es/01-specification.md) |
+| 02 | [Build](02-build.md) | [Compilación](../es/02-build.md) |
+| 03 | [Usage](03-usage.md) | [Uso](../es/03-usage.md) |
+| 04 | [Requirements](04-requirements.md) | [Requisitos](../es/04-requirements.md) |
 
-## Contracts and boundaries
+## Dependencies and direction
 
-- All filesystem, descriptor and process ownership is RAII (`OwnedFd`,
-  `Child`); dropping the handle kills and reaps the child process group.
-- The master descriptor is non-blocking; `WouldBlock` is a normal outcome.
-- Linux EOF/closed-slave `EIO` maps to `ReadOutcome::Eof`/`PtyError::Closed`.
-- `unsafe` is confined to `src/unix/`; every block states a `SAFETY` invariant.
-  The portable `src/pty/` module does not use `unsafe`.
-- Replay captures writes/resizes and scripts output/exit; Null is inert.
+| Crate | Source | Used for |
+|---|---|---|
+| `corvnox-types` | path `../libs/types` | `CellSize` for `PtySize::from_cells` |
+| `libc` 0.2 | crates.io, `cfg(unix)` only | Unix PTY and `ioctl`/`fcntl` calls |
 
-## Build and test
-
-```sh
-cargo fmt --all -- --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
-```
-
-Dependencies: `corvnox-types` via local path `../libs/types`; `libc` only on
-Unix (`src/unix/`). Real PTY tests require `/bin/sh`, commands without
-`/bin/true`, `stty`, and a writable `/dev/ptmx` + `/dev/pts`.
+Direction: `session`/hosts -> `corvnox-platform` -> `corvnox-types`; no async
+runtime; no lower layer depends on this crate. `unsafe` is confined to
+`src/unix/`; the portable `pty` module has none.
 
 ## License
 
-- Code: `GPL-3.0-or-later` (`../LICENSE`, `../NOTICE`).
-- Documentation: `CC-BY-SA-4.0`; snippets inherit `GPL-3.0-or-later`.
+- Code: `GPL-3.0-or-later` (`../../LICENSE`, `../../NOTICE`).
+- Documentation: `CC-BY-SA-4.0` unless stated otherwise; code snippets inherit
+  `GPL-3.0-or-later`.

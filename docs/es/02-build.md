@@ -18,10 +18,13 @@
 
 ## Estructura
 
-- `src/` sigue RFMT: contratos portables y backends de prueba en `pty/`, backend
-  Unix en `unix/`, esqueletos solo de documentación en `windows/` y `macos/`.
-- `tests/` tiene tres archivos de integración: `backend.rs`, `spawn_spec.rs`,
-  `unix_pty.rs`, más ayudantes compartidos en `tests/support/mod.rs`.
+- `src/` sigue RFMT: contratos portables y backends de prueba en `pty/`,
+  contratos/resolutor portables en `window_material/`, backend Unix y sonda de
+  materiales Linux en `unix/`, adaptador DWM y esqueletos en `windows/`, contrato
+  de materiales y esqueletos en `macos/`.
+- `tests/` tiene cuatro archivos de integración: `backend.rs`, `spawn_spec.rs`,
+  `unix_pty.rs`, `window_material.rs`, más ayudantes compartidos en
+  `tests/support/mod.rs`.
 - `benches/pty_roundtrip.rs` es un benchmark con harness propio
   (`harness = false`).
 - `docs/` contiene documentación bilingüe EN/ES más `docs/README.md`.
@@ -49,7 +52,7 @@ conectado a un job de CI.
 
 ## Pruebas
 
-Catorce pruebas de integración:
+Dieciséis pruebas de integración:
 
 - `backend.rs` (4): salida/entrada/redimensionado/espera/kill con replay, backend
   null, constructor de `SpawnSpec` y saturación de `PtySize::from_cells`.
@@ -58,6 +61,14 @@ Catorce pruebas de integración:
   `stty size`, ida y vuelta de entrada, redimensionado tras arrancar, señal de
   `kill`, EOF tras exit, error tipado por programa inexistente, lectura/escritura
   con búfer vacío.
+- `window_material.rs` (2): ida y vuelta pública de petición/resolución/apply
+  entre `PlatformInfo` y la reexportación `detect_linux_material_from_env`.
+- Pruebas unitarias en `src/window_material/` (14) cubren identificadores y
+  predicados, defaults/constructores, matriz de resolución
+  prefer/blur/reducida/capacidad, fallbacks, propiedad del blur, descripciones
+  honestas de plataforma y despacho Linux; `src/unix/window_material.rs` (12)
+  cubre detección de entorno Hyprland/KWin/Mutter/Sway/Wayland/X11/desconocido,
+  precedencia, pistas, `reduced_transparency = false` y apply no-op.
 - Las pruebas PTY reales requieren `/bin/sh`, un binario `stty`, un comando
   `sleep` para la prueba de kill y `/dev/ptmx` + `/dev/pts` escribibles. Las
   pruebas sondean con esperas cortas y plazos de tres segundos.

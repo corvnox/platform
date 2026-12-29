@@ -19,10 +19,13 @@
 
 ## Layout
 
-- `src/` follows RFMT: portable `pty/` contracts and test backends, Unix
-  backend in `unix/`, docs-only skeletons in `windows/` and `macos/`.
-- `tests/` has three integration files: `backend.rs`, `spawn_spec.rs`,
-  `unix_pty.rs`, plus shared helpers in `tests/support/mod.rs`.
+- `src/` follows RFMT: portable `pty/` contracts and test backends, portable
+  `window_material/` contracts/resolver, Unix backend and Linux material probe
+  in `unix/`, Windows DWM material adapter plus skeletons in `windows/`, macOS
+  material contract plus skeletons in `macos/`.
+- `tests/` has four integration files: `backend.rs`, `spawn_spec.rs`,
+  `unix_pty.rs`, `window_material.rs`, plus shared helpers in
+  `tests/support/mod.rs`.
 - `benches/pty_roundtrip.rs` is a custom-harness (`harness = false`) benchmark.
 - `docs/` holds bilingual EN/ES docs plus `docs/README.md`.
 
@@ -49,7 +52,7 @@ CI job.
 
 ## Tests
 
-Fourteen integration tests:
+Sixteen integration tests:
 
 - `backend.rs` (4): replay output/input/resize/wait/kill, null backend,
   `SpawnSpec` builder and `PtySize::from_cells` saturation.
@@ -57,6 +60,14 @@ Fourteen integration tests:
 - `unix_pty.rs` (8): spawn and read output after exit, initial window size via
   `stty size`, input roundtrip, post-spawn resize, `kill` signal, EOF after exit,
   typed spawn error for a missing program, empty-buffer read/write.
+- `window_material.rs` (2): public request/resolve/apply round trip across
+  `PlatformInfo` and the Linux `detect_linux_material_from_env` re-export.
+- Unit tests in `src/window_material/` (14) cover material identifiers and
+  predicates, request defaults/builders, the prefer/blur/reduced/capability
+  resolution matrix, fallback strategies, blur ownership, honest platform
+  descriptions and Linux dispatch; `src/unix/window_material.rs` (12) covers
+  Hyprland/KWin/Mutter/Sway/Wayland/X11/unknown env detection, precedence,
+  hints, `reduced_transparency = false` and no-op apply.
 - Real PTY tests require `/bin/sh`, a `stty` binary, a `sleep` command for the
   kill test, and writable `/dev/ptmx` + `/dev/pts`. Tests poll with short sleeps
   and three-second deadlines.

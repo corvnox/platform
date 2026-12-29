@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Windows platform backend skeleton for Corvnox Terminal.
+//! Windows platform backend for Corvnox Terminal.
 //!
-//! **Status: skeleton, not implemented.** Nothing in this module performs OS
-//! calls, implements [`crate::pty::PtyBackend`], or is wired into `window`.
-//! `lib.rs` enables this module only under `cfg(windows)`; Linux builds never
-//! compile these files. The skeleton fixes the planned module layout and
-//! records the contracts a real backend must satisfy.
+//! **Status: partial.** `window_material` implements the DWM backdrop adapter
+//! with isolated `dwmapi` FFI and `SAFETY` invariants. The remaining modules
+//! are skeletons: nothing else performs OS calls or implements
+//! [`crate::pty::PtyBackend`]. `lib.rs` enables this module only under
+//! `cfg(windows)`; Linux builds never compile these files.
 //!
 //! ## Planned layout
 //!
 //! - `conpty` — ConPTY pseudo-console backend implementing
-//!   [`crate::pty::PtyBackend`] and [`crate::pty::PtyHandle`]. Owns all Win32
+//!   [`crate::pty::PtyBackend`] and [`crate::pty::PtyHandle`]. Owns Win32
 //!   `unsafe` for process, handle and pipe management, each block with a
 //!   `SAFETY` invariant.
 //! - `console` — Win32 console host integration: console modes, UTF-8 code
@@ -23,6 +23,10 @@
 //!   handling, logical/physical pixel conversion and cursor scaling.
 //! - `clipboard` — Unicode and rich clipboard formats through the Win32
 //!   clipboard or OLE data objects, including busy-clipboard retries.
+//! - `window_material` — DWM backdrop adapter for
+//!   [`crate::window_material::WindowMaterial`] requests, with
+//!   `DWMWA_SYSTEMBACKDROP_TYPE`, frame extension and optional immersive dark
+//!   mode.
 //!
 //! ## PTY contracts
 //!
@@ -51,13 +55,14 @@
 //!
 //! ## Safety
 //!
-//! The crate root denies `unsafe_code`. When a real backend replaces these
-//! placeholders, `lib.rs` must attach `#[allow(unsafe_code)]` to this module
-//! and every `unsafe` block must carry a `SAFETY` comment; the skeleton
-//! itself contains no `unsafe` and no OS calls.
+//! The crate root denies `unsafe_code` and `lib.rs` attaches
+//! `#[allow(unsafe_code)]` to this module. Every `unsafe` block in
+//! `window_material` carries a `SAFETY` comment; the remaining skeleton files
+//! contain no `unsafe` and no OS calls.
 
 mod clipboard;
 mod conpty;
 mod console;
 mod dpi;
 mod ime;
+pub mod window_material;
